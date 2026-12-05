@@ -37,3 +37,5 @@ use the editor.
 - The Gemini call is made from the browser with the visitor's own key from localStorage (`GEMINI_KEY_STORAGE`), not through a server or the Lovable gateway. Why: explicit user requirement.
 - Every user-facing audit string is an `L3` (`en`/`kn`/`hi`) in `text.ts`; never hard-code result copy in components. Why: the language toggle must switch everything.
 - Score weights sit in `W` in `engine.ts`; `src/test/consent-engine.test.ts` pins the reference demo scores, so re-run it after any rule or weight change.
+- Read Aloud text is built in `src/lib/consent/speech.ts` (script, sanitizer, chunking, voice choice; pure and tested) and played by `src/hooks/use-read-aloud.ts`. Pause cancels and Resume re-speaks the current chunk. Why: browser `pause()` is unreliable on Android, and callbacks are guarded by a session counter so a cancelled phrase never advances the report.
+- Section `s8c` (Section 8(9) contact) is display-only and has no entry in `W`. Why: the missing contact is already scored under `s12`, and the pinned demo scores must not move.

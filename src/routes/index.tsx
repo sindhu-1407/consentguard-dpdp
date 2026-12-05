@@ -65,13 +65,13 @@ function Index() {
     }
   };
 
-  const run = async () => {
+  const run = async (input: AuditInput) => {
     const id = latestRun.current + 1;
     latestRun.current = id;
     setAnalyzing(true);
-    const base = runAudit(form);
+    const base = runAudit(input);
     const [enriched] = await Promise.all([
-      apiKey ? enrichWithGemini(form, base, apiKey) : Promise.resolve(null),
+      apiKey ? enrichWithGemini(input, base, apiKey) : Promise.resolve(null),
       new Promise((resolve) => window.setTimeout(resolve, MIN_ANALYZING_MS)),
     ]);
     if (id !== latestRun.current) return;
@@ -97,7 +97,7 @@ function Index() {
           >
             <Zap className="size-4 text-primary" aria-hidden="true" />
             Quick demo presets
-            <span className="font-normal text-muted-foreground">— one click fills the form</span>
+            <span className="font-normal text-muted-foreground">— one click fills the form and runs the audit</span>
           </h2>
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
             {PRESETS.map((preset) => {
@@ -107,14 +107,16 @@ function Index() {
                   key={preset.id}
                   type="button"
                   aria-pressed={active}
-                  onClick={() =>
-                    setForm({
+                  onClick={() => {
+                    const next: AuditInput = {
                       appName: preset.appName,
                       category: preset.category,
                       permissions: [...preset.permissions],
                       policy: preset.policy,
-                    })
-                  }
+                    };
+                    setForm(next);
+                    void run(next);
+                  }}
                   className={`rounded-lg border px-3 py-2.5 text-left transition-colors outline-hidden focus-visible:ring-3 focus-visible:ring-ring/40 ${
                     active ? "border-primary bg-primary/5" : "bg-background hover:border-primary/50 hover:bg-accent"
                   }`}
@@ -131,7 +133,7 @@ function Index() {
         </section>
 
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-          <AuditForm value={form} onChange={setForm} onRun={run} analyzing={analyzing} ready={ready} />
+          <AuditForm value={form} onChange={setForm} onRun={() => void run(form)} analyzing={analyzing} ready={ready} />
 
           <div ref={resultsRef} className="scroll-mt-4" aria-live="polite">
             <h2 className="sr-only">Audit Results Dashboard</h2>
@@ -141,7 +143,7 @@ function Index() {
                 <div>
                   <p className="font-semibold text-foreground">Analyzing permissions and policy…</p>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    Checking DPDP Act Sections 6, 8(9), 11 and 12
+                    Checking DPDP Act Sections 6, 8(7), 8(9), 11 and 12
                   </p>
                 </div>
                 <div className="h-1.5 w-56 overflow-hidden rounded-full bg-muted">

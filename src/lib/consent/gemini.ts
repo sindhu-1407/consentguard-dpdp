@@ -55,7 +55,7 @@ Return ONLY JSON with this exact shape:
 }
 Rules:
 - "summary": 3 to 5 short plain-language sentences that mention the score and the main risks. "kn" is natural Kannada in Kannada script, "hi" is natural Hindi in Devanagari.
-- "sections": one or two sentences each, explaining why that DPDP check got its status, quoting the policy where useful. s6 = purpose limitation and valid consent, s8 = data retention limits, s11 = third-party sharing transparency, s12 = right to erasure and grievance redressal.
+- "sections": one or two sentences each, explaining why that DPDP check got its status, quoting the policy where useful. s6 = purpose limitation and valid consent, s8 = data retention and erasure (Section 8(7)), s11 = third-party sharing transparency, s12 = right to erasure and grievance redressal.
 - "erasureDraft": a formal English email body (no subject line) to the Grievance Officer, citing Section 12 of India's Digital Personal Data Protection Act, 2023, asking for erasure of the user's personal data, naming the specific data and recipients found, with placeholders [Your full name] and [your registered mobile number or email].`;
 }
 
@@ -96,7 +96,11 @@ export async function enrichWithGemini(
     return {
       ...base,
       summary: ai.summary,
-      sections: base.sections.map((section) => ({ ...section, detail: ai.sections[section.id] })),
+      sections: base.sections.map((section) => ({
+        ...section,
+        // Sections Gemini was not asked about (s8c) keep the rule engine's wording.
+        detail: section.id === "s8c" ? section.detail : ai.sections[section.id],
+      })),
       emailBody: ai.erasureDraft,
       engine: "gemini",
     };

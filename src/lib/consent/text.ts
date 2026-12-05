@@ -85,8 +85,12 @@ export const SECTION_TITLE: Record<SectionId, { ref: L3; name: L3 }> = {
     },
   },
   s8: {
+    ref: { en: "Section 8(7)", kn: "ಸೆಕ್ಷನ್ 8(7)", hi: "धारा 8(7)" },
+    name: { en: "Data Retention & Erasure", kn: "ಡೇಟಾ ಉಳಿಸಿಕೊಳ್ಳುವಿಕೆ ಮತ್ತು ಅಳಿಸುವಿಕೆ", hi: "डेटा रखना और मिटाना" },
+  },
+  s8c: {
     ref: { en: "Section 8(9)", kn: "ಸೆಕ್ಷನ್ 8(9)", hi: "धारा 8(9)" },
-    name: { en: "Data Retention Limits", kn: "ಡೇಟಾ ಉಳಿಸಿಕೊಳ್ಳುವ ಮಿತಿ", hi: "डेटा रखने की सीमा" },
+    name: { en: "Grievance Officer Contact", kn: "ದೂರು ಅಧಿಕಾರಿಯ ಸಂಪರ್ಕ", hi: "शिकायत अधिकारी का संपर्क" },
   },
   s11: {
     ref: { en: "Section 11", kn: "ಸೆಕ್ಷನ್ 11", hi: "धारा 11" },
@@ -98,11 +102,7 @@ export const SECTION_TITLE: Record<SectionId, { ref: L3; name: L3 }> = {
   },
   s12: {
     ref: { en: "Section 12", kn: "ಸೆಕ್ಷನ್ 12", hi: "धारा 12" },
-    name: {
-      en: "Right to Erasure & Grievance Redressal",
-      kn: "ಅಳಿಸುವ ಹಕ್ಕು ಮತ್ತು ದೂರು ಪರಿಹಾರ",
-      hi: "डेटा मिटाने का अधिकार और शिकायत निवारण",
-    },
+    name: { en: "Right to Erasure", kn: "ಡೇಟಾ ಅಳಿಸುವ ಹಕ್ಕು", hi: "डेटा मिटाने का अधिकार" },
   },
 };
 
@@ -166,6 +166,21 @@ export const SECTION_DETAIL = {
     en: "The policy limits storage or offers deletion, in line with the retention duty.",
     kn: "ನೀತಿಯು ಡೇಟಾ ಸಂಗ್ರಹವನ್ನು ಮಿತಿಗೊಳಿಸುತ್ತದೆ ಅಥವಾ ಅಳಿಸುವ ಆಯ್ಕೆ ನೀಡುತ್ತದೆ.",
     hi: "पॉलिसी डेटा भंडारण को सीमित करती है या मिटाने का विकल्प देती है।",
+  },
+  s8cPass: {
+    en: "The policy publishes a contact for questions and complaints about your data: {email}.",
+    kn: "ನಿಮ್ಮ ಡೇಟಾ ಕುರಿತ ಪ್ರಶ್ನೆ ಮತ್ತು ದೂರುಗಳಿಗೆ ನೀತಿಯಲ್ಲಿ ಸಂಪರ್ಕ ವಿಳಾಸ ನೀಡಲಾಗಿದೆ: {email}.",
+    hi: "आपके डेटा से जुड़े सवालों और शिकायतों के लिए पॉलिसी में संपर्क पता दिया गया है: {email}।",
+  },
+  s8cWarning: {
+    en: "A Grievance Officer is mentioned, but no email or other way to reach them is given.",
+    kn: "ದೂರು ಅಧಿಕಾರಿಯ ಉಲ್ಲೇಖವಿದೆ, ಆದರೆ ಅವರನ್ನು ಸಂಪರ್ಕಿಸಲು ಇಮೇಲ್ ಅಥವಾ ಬೇರೆ ಮಾರ್ಗ ನೀಡಿಲ್ಲ.",
+    hi: "शिकायत अधिकारी का ज़िक्र है, लेकिन उनसे संपर्क करने के लिए ईमेल या कोई और तरीका नहीं दिया गया है।",
+  },
+  s8cFail: {
+    en: "The policy names no Grievance Officer or contact person. The Act requires the app to publish one.",
+    kn: "ನೀತಿಯಲ್ಲಿ ದೂರು ಅಧಿಕಾರಿ ಅಥವಾ ಸಂಪರ್ಕ ವ್ಯಕ್ತಿಯ ವಿವರ ಇಲ್ಲ. ಕಾಯ್ದೆಯ ಪ್ರಕಾರ ಆ್ಯಪ್ ಅದನ್ನು ಪ್ರಕಟಿಸಬೇಕು.",
+    hi: "पॉलिसी में शिकायत अधिकारी या संपर्क व्यक्ति का कोई विवरण नहीं है। कानून के अनुसार ऐप को यह प्रकाशित करना ज़रूरी है।",
   },
   s11Fail: {
     en: "Your personal data is shared with or sold to high-risk recipients: {list}.",
@@ -398,11 +413,46 @@ export const UI = {
     hi: "या भारत की साइबर अपराध हेल्पलाइन पर कॉल करें:",
   },
   readAloud: { en: "Read Aloud", kn: "ಓದಿ ಹೇಳಿ", hi: "पढ़कर सुनाएँ" },
-  stop: { en: "Stop", kn: "ನಿಲ್ಲಿಸಿ", hi: "रोकें" },
-  noVoice: {
-    en: "No voice for this language is installed on this device.",
-    kn: "ಈ ಸಾಧನದಲ್ಲಿ ಈ ಭಾಷೆಯ ಧ್ವನಿ ಸ್ಥಾಪಿತವಾಗಿಲ್ಲ.",
-    hi: "इस डिवाइस पर इस भाषा की आवाज़ उपलब्ध नहीं है।",
+  pause: { en: "Pause", kn: "ವಿರಾಮ", hi: "रोकें" },
+  resume: { en: "Resume", kn: "ಮುಂದುವರಿಸಿ", hi: "जारी रखें" },
+  stop: { en: "Stop", kn: "ನಿಲ್ಲಿಸಿ", hi: "बंद करें" },
+  nowReading: { en: "Now reading", kn: "ಈಗ ಓದುತ್ತಿದೆ", hi: "अभी पढ़ा जा रहा है" },
+  paused: { en: "Paused", kn: "ವಿರಾಮದಲ್ಲಿದೆ", hi: "रुका हुआ" },
+  voice: { en: "Voice", kn: "ಧ್ವನಿ", hi: "आवाज़" },
+  deviceVoice: { en: "Device default", kn: "ಸಾಧನದ ಡೀಫಾಲ್ಟ್ ಧ್ವನಿ", hi: "डिवाइस की डिफ़ॉल्ट आवाज़" },
+  voiceTip: {
+    en: "Tip: Open in Microsoft Edge or Android Chrome for native Kannada/Hindi voices.",
+    kn: "ಸಲಹೆ: ಕನ್ನಡ ಧ್ವನಿಗಾಗಿ Microsoft Edge ಅಥವಾ Android Chrome ನಲ್ಲಿ ತೆರೆಯಿರಿ.",
+    hi: "सुझाव: हिंदी आवाज़ के लिए Microsoft Edge या Android Chrome में खोलें।",
+  },
+} satisfies Record<string, L3>;
+
+/** Connecting phrases used only by the Read Aloud script (see speech.ts). */
+export const SPEECH = {
+  score: {
+    en: "{app}. Privacy risk score is {score} out of 100.",
+    kn: "{app} ಆ್ಯಪ್‌ನ ಗೌಪ್ಯತಾ ಅಪಾಯದ ಅಂಕ ನೂರರಲ್ಲಿ {score} ಆಗಿದೆ.",
+    hi: "{app} ऐप का गोपनीयता जोखिम स्कोर 100 में से {score} है।",
+  },
+  level: { en: "Risk level: {level}.", kn: "ಅಪಾಯದ ಮಟ್ಟ: {level}.", hi: "जोखिम स्तर: {level}।" },
+  permission: {
+    en: "{perm}. Risk: {severity}. {why}",
+    kn: "{perm}. ಅಪಾಯ: {severity}. {why}",
+    hi: "{perm}। जोखिम: {severity}। {why}",
+  },
+  section: {
+    en: "{ref}, {name}. Status: {status}. {detail}",
+    kn: "{ref}, {name}. ಸ್ಥಿತಿ: {status}. {detail}",
+    hi: "{ref}, {name}। स्थिति: {status}। {detail}",
+  },
+  recipients: { en: "{title}: {list}.", kn: "{title}: {list}.", hi: "{title}: {list}।" },
+  android: { en: "On Android.", kn: "ಆಂಡ್ರಾಯ್ಡ್ ಫೋನ್‌ನಲ್ಲಿ.", hi: "एंड्रॉइड फ़ोन पर।" },
+  ios: { en: "On iPhone.", kn: "ಐಫೋನ್‌ನಲ್ಲಿ.", hi: "आईफ़ोन पर।" },
+  step: { en: "Step {n}. {text}", kn: "ಹಂತ {n}. {text}", hi: "चरण {n}। {text}" },
+  email: {
+    en: "Grievance Officer email: {email}.",
+    kn: "ದೂರು ಅಧಿಕಾರಿಯ ಇಮೇಲ್: {email}.",
+    hi: "शिकायत अधिकारी का ईमेल: {email}।",
   },
 } satisfies Record<string, L3>;
 

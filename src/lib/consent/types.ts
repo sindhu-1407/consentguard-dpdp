@@ -29,7 +29,7 @@ export type CategoryId = (typeof CATEGORY_IDS)[number];
 export type Severity = "high" | "medium" | "safe";
 export type Status = "pass" | "warning" | "fail";
 export type RiskLevel = "high" | "medium" | "low";
-export type SectionId = "s6" | "s8" | "s11" | "s12";
+export type SectionId = "s6" | "s8" | "s8c" | "s11" | "s12";
 export type RecipientId =
   | "recovery"
   | "marketing"

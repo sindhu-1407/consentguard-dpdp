@@ -275,7 +275,7 @@ export function runAudit(input: AuditInput, now: Date = new Date()): AuditResult
         ? SECTION_DETAIL.s6Warning
         : SECTION_DETAIL.s6Pass;
 
-  // Section 8(9): retention
+  // Section 8(7): retention and erasure
   const retentionPass =
     RETENTION_PASS.test(policyLower) ||
     sentences.some((s) => /\d+\s*(day|month|year)/.test(s) && /retain|delet|eras|stor|kept|keep/.test(s));
@@ -312,9 +312,18 @@ export function runAudit(input: AuditInput, now: Date = new Date()): AuditResult
       : (s12 === "warning" ? SECTION_DETAIL.s12Warning : SECTION_DETAIL.s12Fail)[lang],
   );
 
+  // Section 8(9): published grievance / contact person. Shown only; the missing contact is already scored under s12.
+  const s8c: Status = extracted !== null ? "pass" : hasGrievance ? "warning" : "fail";
+  const s8cDetail = l3((lang) =>
+    s8c === "pass"
+      ? fill(SECTION_DETAIL.s8cPass[lang], { email: extracted ?? "" })
+      : (s8c === "warning" ? SECTION_DETAIL.s8cWarning : SECTION_DETAIL.s8cFail)[lang],
+  );
+
   const sections: SectionFinding[] = [
     { id: "s6", status: s6, detail: s6Detail },
     { id: "s8", status: s8, detail: s8Detail },
+    { id: "s8c", status: s8c, detail: s8cDetail },
     { id: "s11", status: s11, detail: s11Detail },
     { id: "s12", status: s12, detail: s12Detail },
   ];

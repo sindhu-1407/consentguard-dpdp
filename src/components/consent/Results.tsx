@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   CircleCheck,
   CircleX,
@@ -6,6 +6,8 @@ import {
   Gauge,
   ListChecks,
   MailWarning,
+  Pause,
+  Play,
   Scale,
   Share2,
   Smartphone,
@@ -17,7 +19,9 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { useReadAloud } from "@/hooks/use-read-aloud";
 import { recipientLabels } from "@/lib/consent/engine";
+import { buildSpeechChunks } from "@/lib/consent/speech";
 import {
   CATEGORY_LABEL,
   LEVEL_LABEL,
@@ -38,7 +42,6 @@ const LANGUAGE_BUTTONS: { lang: Lang; label: string }[] = [
   { lang: "kn", label: "ಕನ್ನಡ (Kannada)" },
   { lang: "hi", label: "हिंदी (Hindi)" },
 ];
-const SPEECH_LANG: Record<Lang, string> = { en: "en-IN", kn: "kn-IN", hi: "hi-IN" };
 
 function ToneIcon({ tone, className }: { tone: RiskLevel; className?: string }) {
   const Icon = tone === "high" ? CircleX : tone === "medium" ? TriangleAlert : CircleCheck;
@@ -143,44 +146,10 @@ interface ResultsProps {
 }
 
 export function Results({ result, runId, lang, onLangChange }: ResultsProps) {
-  const [speaking, setSpeaking] = useState(false);
-  const [noVoice, setNoVoice] = useState(false);
   const category = CATEGORY_LABEL[result.category][lang];
-
-  // Stop any speech when the language or the audit changes, and when leaving the page.
-  useEffect(() => {
-    return () => {
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-      setSpeaking(false);
-      setNoVoice(false);
-    };
-  }, [lang, runId]);
-
-  const toggleSpeech = () => {
-    if (!("speechSynthesis" in window)) {
-      setNoVoice(true);
-      return;
-    }
-    const synth = window.speechSynthesis;
-    synth.cancel();
-    if (speaking) {
-      setSpeaking(false);
-      return;
-    }
-    const utterance = new SpeechSynthesisUtterance(result.summary[lang]);
-    utterance.lang = SPEECH_LANG[lang];
-    utterance.rate = 0.95;
-    const voices = synth.getVoices();
-    const voice =
-      voices.find((v) => v.lang.replace("_", "-").toLowerCase() === SPEECH_LANG[lang].toLowerCase()) ??
-      voices.find((v) => v.lang.toLowerCase().startsWith(lang));
-    if (voice) utterance.voice = voice;
-    setNoVoice(voices.length > 0 && !voice);
-    utterance.onend = () => setSpeaking(false);
-    utterance.onerror = () => setSpeaking(false);
-    setSpeaking(true);
-    synth.speak(utterance);
-  };
+  const chunks = useMemo(() => buildSpeechChunks(result, lang), [result, lang]);
+  const speech = useReadAloud(chunks, lang, `${lang}:${runId}`);
+  const active = speech.status !== "idle";
 
   return (
     <div className="space-y-4">
@@ -204,14 +173,30 @@ export function Results({ result, runId, lang, onLangChange }: ResultsProps) {
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Button type="button" variant={speaking ? "destructive" : "outline"} size="sm" onClick={toggleSpeech}>
-              {speaking ? (
-                <Square className="size-3.5" aria-hidden="true" />
-              ) : (
+            {speech.status === "idle" && (
+              <Button type="button" variant="outline" size="sm" onClick={speech.play}>
                 <Volume2 className="size-4" aria-hidden="true" />
-              )}
-              {speaking ? UI.stop[lang] : UI.readAloud[lang]}
-            </Button>
+                {UI.readAloud[lang]}
+              </Button>
+            )}
+            {speech.status === "playing" && (
+              <Button type="button" variant="outline" size="sm" onClick={speech.pause}>
+                <Pause className="size-3.5" aria-hidden="true" />
+                {UI.pause[lang]}
+              </Button>
+            )}
+            {speech.status === "paused" && (
+              <Button type="button" variant="outline" size="sm" onClick={speech.resume}>
+                <Play className="size-3.5" aria-hidden="true" />
+                {UI.resume[lang]}
+              </Button>
+            )}
+            {active && (
+              <Button type="button" variant="destructive" size="sm" onClick={speech.stop}>
+                <Square className="size-3.5" aria-hidden="true" />
+                {UI.stop[lang]}
+              </Button>
+            )}
             <span className="inline-flex items-center gap-1.5 rounded-full border bg-secondary px-2.5 py-1 text-xs font-semibold text-secondary-foreground">
               {result.engine === "gemini" ? (
                 <Sparkles className="size-3.5" aria-hidden="true" />
@@ -222,7 +207,27 @@ export function Results({ result, runId, lang, onLangChange }: ResultsProps) {
             </span>
           </div>
         </div>
-        {noVoice && <p className="mt-2 text-xs text-risk-medium">{UI.noVoice[lang]}</p>}
+        {active && (
+          <div data-testid="speech-caption" className="mt-3 rounded-lg border bg-muted/60 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] font-semibold text-muted-foreground">
+              <span className="uppercase tracking-wide">
+                {speech.status === "paused" ? UI.paused[lang] : UI.nowReading[lang]}
+                <span className="ml-2 font-mono text-foreground" data-testid="speech-progress">
+                  {speech.index + 1} / {speech.total}
+                </span>
+              </span>
+              <span className="min-w-0 truncate font-normal">
+                {UI.voice[lang]}: {speech.voiceName ?? UI.deviceVoice[lang]}
+              </span>
+            </div>
+            <p lang={lang} className="mt-1.5 text-sm font-medium leading-relaxed text-foreground">
+              {speech.caption}
+            </p>
+            {!speech.hasVoice && lang !== "en" && (
+              <p className="mt-1.5 text-xs text-risk-medium">{UI.voiceTip[lang]}</p>
+            )}
+          </div>
+        )}
       </div>
 
       <Card step={1} icon={<Gauge className="size-4" />} title={`${UI.riskScore[lang]} — ${result.appName}`}>
