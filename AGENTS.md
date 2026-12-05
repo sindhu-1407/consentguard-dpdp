@@ -28,3 +28,12 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- The app is frontend-only: no database, no sign-in, no server functions. Why: it must run immediately as a live demo.
+- Audit logic lives in `src/lib/consent/` (`engine.ts` rules, `text.ts` all English/Kannada/Hindi copy, `presets.ts`, `gemini.ts`); UI in `src/components/consent/`. Why: the rule engine stays testable without React.
+- The rule engine alone decides scores, risk levels and section statuses; Gemini only rewrites wording (summary, section explanations, erasure draft) and any failure returns `null` so the rule result is shown. Why: results must be reproducible and the demo must never show an error.
+- The Gemini call is made from the browser with the visitor's own key from localStorage (`GEMINI_KEY_STORAGE`), not through a server or the Lovable gateway. Why: explicit user requirement.
+- Every user-facing audit string is an `L3` (`en`/`kn`/`hi`) in `text.ts`; never hard-code result copy in components. Why: the language toggle must switch everything.
+- Score weights sit in `W` in `engine.ts`; `src/test/consent-engine.test.ts` pins the reference demo scores, so re-run it after any rule or weight change.

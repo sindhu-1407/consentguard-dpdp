@@ -29,7 +29,23 @@
  * 2. Register it in @theme inline as --color-<name>: var(--<name>)
  */
 
+@theme {
+  --font-sans:
+    "IBM Plex Sans", "Noto Sans Kannada", "Noto Sans Devanagari", ui-sans-serif, system-ui,
+    sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
 @theme inline {
+  --color-risk-high: var(--risk-high);
+  --color-risk-high-soft: var(--risk-high-soft);
+  --color-risk-high-fill: var(--risk-high-fill);
+  --color-risk-medium: var(--risk-medium);
+  --color-risk-medium-soft: var(--risk-medium-soft);
+  --color-risk-medium-fill: var(--risk-medium-fill);
+  --color-risk-low: var(--risk-low);
+  --color-risk-low-soft: var(--risk-low-soft);
+  --color-risk-low-fill: var(--risk-low-fill);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -74,25 +90,35 @@
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
+  /* Risk scale: text tone, soft surface, and bar fill for each level. */
+  --risk-high: oklch(0.48 0.19 27);
+  --risk-high-soft: oklch(0.96 0.025 22);
+  --risk-high-fill: oklch(0.6 0.22 27);
+  --risk-medium: oklch(0.46 0.1 65);
+  --risk-medium-soft: oklch(0.965 0.05 90);
+  --risk-medium-fill: oklch(0.76 0.16 72);
+  --risk-low: oklch(0.42 0.11 155);
+  --risk-low-soft: oklch(0.96 0.04 155);
+  --risk-low-fill: oklch(0.62 0.16 152);
+  --background: oklch(0.975 0.006 255);
   --foreground: oklch(0.129 0.042 264.695);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.129 0.042 264.695);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.208 0.042 265.755);
+  --primary: oklch(0.36 0.13 264);
   --primary-foreground: oklch(0.984 0.003 247.858);
   --secondary: oklch(0.968 0.007 247.896);
   --secondary-foreground: oklch(0.208 0.042 265.755);
   --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
+  --muted-foreground: oklch(0.46 0.04 257);
   --accent: oklch(0.968 0.007 247.896);
   --accent-foreground: oklch(0.208 0.042 265.755);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
+  --border: oklch(0.9 0.015 255);
+  --input: oklch(0.86 0.018 255);
+  --ring: oklch(0.55 0.15 264);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -110,6 +136,15 @@
 
 .dark {
   color-scheme: dark;
+  --risk-high: oklch(0.8 0.13 25);
+  --risk-high-soft: oklch(0.3 0.08 25);
+  --risk-high-fill: oklch(0.65 0.22 27);
+  --risk-medium: oklch(0.85 0.13 85);
+  --risk-medium-soft: oklch(0.32 0.06 80);
+  --risk-medium-fill: oklch(0.76 0.16 72);
+  --risk-low: oklch(0.82 0.13 155);
+  --risk-low-soft: oklch(0.3 0.06 155);
+  --risk-low-fill: oklch(0.65 0.16 152);
   --background: oklch(0.129 0.042 264.695);
   --foreground: oklch(0.984 0.003 247.858);
   --card: oklch(0.208 0.042 265.755);
